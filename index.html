@@ -212,6 +212,15 @@
       gap: 12px;
       font-size: 0.88rem;
     }
+    .edit-details-box {
+      background: var(--bg-card);
+      border: 1px solid var(--accent);
+      border-radius: 10px;
+      padding: 16px 20px;
+      margin-bottom: 20px;
+      display: none;
+      animation: popIn 0.2s ease both;
+    }
 
     .main-grid { display: grid; grid-template-columns: 1.55fr 1fr; gap: 22px; align-items: start; }
     @media (max-width: 1150px) { .main-grid { grid-template-columns: 1fr; } }
@@ -370,7 +379,43 @@
   <div id="phase2">
     <div class="suspect-banner">
       <div><strong>Suspect:</strong> <span id="dispSuspect"></span> &nbsp;|&nbsp; <strong>CID:</strong> <span id="dispCid"></span></div>
-      <div><strong>Officer:</strong> <span id="dispOfficer"></span> &nbsp;|&nbsp; <strong>IST:</strong> <span id="dispDateTime"></span></div>
+      <div style="display:flex; align-items:center; gap:14px; flex-wrap:wrap;">
+        <span><strong>Officer:</strong> <span id="dispOfficer"></span> &nbsp;|&nbsp; <strong>IST:</strong> <span id="dispDateTime"></span></span>
+        <button type="button" class="btn btn-secondary btn-sm" onclick="toggleEditDetails()">Edit Details</button>
+      </div>
+    </div>
+
+    <!-- INLINE EDIT SUSPECT DETAILS BOX -->
+    <div id="editDetailsBox" class="edit-details-box">
+      <div class="panel-title">Edit Suspect & Officer Details</div>
+      <div class="grid-2" style="margin-bottom: 12px;">
+        <div>
+          <label>Suspect Name</label>
+          <input type="text" id="editSuspectName" />
+        </div>
+        <div>
+          <label>Suspect CID</label>
+          <input type="text" id="editSuspectCid" />
+        </div>
+      </div>
+      <div class="grid-2" style="margin-bottom: 12px;">
+        <div>
+          <label>Officer Name</label>
+          <input type="text" id="editOfficerName" />
+        </div>
+        <div>
+          <label>Officer Callsign</label>
+          <input type="text" id="editOfficerCallsign" />
+        </div>
+      </div>
+      <div style="margin-bottom: 12px;">
+        <label>Date & Time (IST)</label>
+        <input type="text" id="editDateTimeIST" />
+      </div>
+      <div style="display:flex; gap:8px; justify-content:flex-end;">
+        <button type="button" class="btn btn-secondary btn-sm" onclick="toggleEditDetails()">Cancel</button>
+        <button type="button" class="btn btn-green btn-sm" onclick="saveEditedDetails()">Save Changes</button>
+      </div>
     </div>
 
     <div class="main-grid">
@@ -389,6 +434,7 @@
         <div class="tabs" id="titleTabs"></div>
         <div id="penalCodesList"></div>
       </div>
+
       <!-- RIGHT: SELECTED, ITEMS, EVIDENCE, REPORT, SAVED SUSPECTS -->
       <div>
         <div class="panel">
@@ -515,16 +561,23 @@
 
 <script>
 const ENHANCEMENTS = [
-  { pc: "P.C. 1108", name: "Gang Enhancement", type: "mult", factor: 1.5, shortLabel: "Gang +50%" },
-  { pc: "P.C. 1109", name: "Protected Persons", type: "mult", factor: 1.2, shortLabel: "Protected +20%" },
-  { pc: "P.C. 1110", name: "Public Menace", type: "add_months", months: 600, shortLabel: "Menace +600 mo" }
+  { pc: "P.C. 1101", name: "Accessory Before the Fact", type: "mult", factor: 0.25, shortLabel: "Accessory-Before 25%" },
+  { pc: "P.C. 1102", name: "Accessory After the Fact", type: "mult", factor: 0.75, shortLabel: "Accessory-After 75%" },
+  { pc: "P.C. 1103", name: "Aiding and Abetting", type: "mult", factor: 1.0, shortLabel: "Aiding & Abetting 100%" },
+  { pc: "P.C. 1104", name: "Applicability", type: "mult", factor: 1.0, shortLabel: "Applicability (Per)" },
+  { pc: "P.C. 1105", name: "Attempt", type: "mult", factor: 1.0, shortLabel: "Attempt 100%" },
+  { pc: "P.C. 1106", name: "Conspiracy", type: "mult", factor: 1.0, shortLabel: "Conspiracy 100%" },
+  { pc: "P.C. 1107", name: "Soliciting", type: "mult", factor: 0.5, shortLabel: "Soliciting 50%" },
+  { pc: "P.C. 1108", name: "Gang Enhancement", type: "mult", factor: 1.5, shortLabel: "Gang Enhancement +50%" },
+  { pc: "P.C. 1109", name: "Protected Persons", type: "mult", factor: 1.2, shortLabel: "Protected Persons +20%" },
+  { pc: "P.C. 1110", name: "Public Menace", type: "add_months", months: 600, shortLabel: "Public Menace +600 mo" }
 ];
 const PENAL_CODES = [];
-const STORAGE_KEY = 'legacy_pd_saved_suspects_v3';
+
+const STORAGE_KEY = 'legacy_pd_saved_suspects_v4';
 const OFFICER_KEY = 'legacy_pd_officer_profile_v1';
 const THEME_KEY = 'legacy_pd_theme_v1';
 
-// 1. Theme Management
 function applyTheme(themeName) {
   document.documentElement.setAttribute('data-theme', themeName);
   localStorage.setItem(THEME_KEY, themeName);
@@ -532,11 +585,9 @@ function applyTheme(themeName) {
   if (sel) sel.value = themeName;
 }
 (function initTheme() {
-  const savedTheme = localStorage.getItem(THEME_KEY) || 'default';
-  applyTheme(savedTheme);
+  applyTheme(localStorage.getItem(THEME_KEY) || 'default');
 })();
 
-// 2. Persistent Officer Profile (Never cleared on reset)
 function loadOfficerProfile() {
   try {
     const saved = JSON.parse(localStorage.getItem(OFFICER_KEY) || '{}');
@@ -546,7 +597,6 @@ function loadOfficerProfile() {
 }
 loadOfficerProfile();
 
-// 3. Auto-fill IST Date & Time
 function setISTTime() {
   const now = new Date();
   const istDate = now.toLocaleDateString('en-GB', { timeZone: 'Asia/Kolkata' });
@@ -554,89 +604,286 @@ function setISTTime() {
   document.getElementById('inDateTimeIST').value = `${istDate} | ${istTime} IST`;
 }
 setISTTime();
-
-// 4. Verbatim CSV Parser (Loads penal-codes.csv directly with zero alterations)
-function parseCSVLine(line) {
-  const res = [];
-  let cur = '', inQuotes = false;
-  for (let i = 0; i < line.length; i++) {
-    const ch = line[i];
-    if (ch === '"' && line[i + 1] === '"') { cur += '"'; i++; }
+function parseFullCSV(text) {
+  const rows = [];
+  let row = [], cur = '', inQuotes = false;
+  for (let i = 0; i < text.length; i++) {
+    const ch = text[i];
+    if (ch === '"' && text[i + 1] === '"') { cur += '"'; i++; }
     else if (ch === '"') { inQuotes = !inQuotes; }
-    else if (ch === ',' && !inQuotes) { res.push(cur.trim()); cur = ''; }
-    else { cur += ch; }
+    else if (ch === ',' && !inQuotes) { row.push(cur.trim()); cur = ''; }
+    else if ((ch === '\n' || ch === '\r') && !inQuotes) {
+      if (ch === '\r' && text[i + 1] === '\n') i++;
+      row.push(cur.trim());
+      rows.push(row);
+      row = [];
+      cur = '';
+    } else {
+      cur += ch;
+    }
   }
-  res.push(cur.trim());
-  return res;
+  if (cur.length > 0 || row.length > 0) {
+    row.push(cur.trim());
+    rows.push(row);
+  }
+  return rows;
 }
 
-async function loadVerbatimCSV() {
-  try {
-    const resp = await fetch('penal-codes.csv');
-    if (!resp.ok) {
-      alert('Warning: penal-codes.csv not found in repository. Upload your downloaded CSV as penal-codes.csv.');
-      return;
-    }
-    const text = await resp.text();
-    const lines = text.split(/\r?\n/);
-    let currentTitle = '';
-    PENAL_CODES.length = 0;
-    ENHANCEMENTS.length = 0;
+let csvLoadedPromise = null;
 
-    for (const raw of lines) {
-      const cols = parseCSVLine(raw);
-      if (!cols.length) continue;
-      const titleCell = cols.find(c => /^TITLE\s+\d+\./i.test(c));
-      if (titleCell) {
-        currentTitle = titleCell;
-        continue;
+function loadVerbatimCSV() {
+  if (csvLoadedPromise) return csvLoadedPromise;
+  csvLoadedPromise = (async () => {
+    try {
+      const resp = await fetch('./penal-codes.csv?v=' + Date.now());
+      if (!resp.ok) {
+        alert('Could not find penal-codes.csv in repository. Please upload your downloaded CSV named penal-codes.csv.');
+        return;
       }
-      const pcIdx = cols.findIndex(c => /^P\.C\.\s*\d+/i.test(c));
-      if (pcIdx === -1 || !currentTitle) continue;
+      const text = await resp.text();
+      const rows = parseFullCSV(text);
+      let currentTitle = '';
+      PENAL_CODES.length = 0;
+      ENHANCEMENTS.length = 0;
 
-      const pc = cols[pcIdx];
-      const name = cols[pcIdx + 1] || '';
-
-      if (currentTitle.startsWith('TITLE 1.')) {
-        const desc = cols[pcIdx + 2] || '';
-        PENAL_CODES.push({ title: currentTitle, pc, name, desc, level: 'Definition', jail: 0, fine: 0, points: 0, seize: false, per: false, hut: false });
-      } else if (currentTitle.startsWith('TITLE 11.')) {
-        const mod = cols[pcIdx + 3] || '';
-        const pctMatch = mod.match(/(\d+)%/);
-        const moMatch = mod.match(/(\d+)\s*additional\s*months/i);
-        if (moMatch) {
-          ENHANCEMENTS.push({ pc, name, type: 'add_months', months: parseInt(moMatch[1]), shortLabel: `${name} +${moMatch[1]} mo` });
-        } else if (pctMatch) {
-          const pct = parseInt(pctMatch[1]);
-          const isAdditional = /additional/i.test(mod);
-          const factor = isAdditional ? (1 + pct / 100) : (pct / 100);
-          ENHANCEMENTS.push({ pc, name, type: 'mult', factor, shortLabel: `${name} ${isAdditional ? '+' : ''}${pct}%` });
+      for (const cols of rows) {
+        if (!cols.length) continue;
+        const titleCell = cols.find(c => /^TITLE\s+\d+\./i.test(c));
+        if (titleCell) {
+          currentTitle = titleCell;
+          continue;
         }
-      } else {
-        const level = cols[pcIdx + 2] || 'Misdemeanor';
-        const desc = cols[pcIdx + 3] || '';
-        const timeCol = cols[pcIdx + 4] || '';
-        const fineCol = cols[pcIdx + 5] || '';
-        const flagsCol = cols[pcIdx + 6] || '';
+        const pcIdx = cols.findIndex(c => /^P\.C\.\s*\d+/i.test(c));
+        if (pcIdx === -1 || !currentTitle) continue;
 
-        const hut = /HUT/i.test(timeCol);
-        const jailMatch = timeCol.match(/(\d+)/);
-        const jail = hut ? 0 : (jailMatch ? parseInt(jailMatch[1]) : 0);
-        const fine = parseInt(fineCol.replace(/[^0-9]/g, '')) || 0;
-        const seize = /seize/i.test(flagsCol);
-        const per = /\bper\b/i.test(flagsCol);
-        const ptsMatch = flagsCol.match(/(\d+)\s*points?/i);
-        const points = ptsMatch ? parseInt(ptsMatch[1]) : 0;
+        const pc = cols[pcIdx];
+        const name = cols[pcIdx + 1] || '';
 
-        PENAL_CODES.push({ title: currentTitle, pc, name, desc, level, jail, fine, points, seize, per, hut });
+        if (currentTitle.startsWith('TITLE 1.')) {
+          const desc = cols[pcIdx + 2] || '';
+          PENAL_CODES.push({ title: currentTitle, pc, name, desc, level: 'Definition', jail: 0, fine: 0, points: 0, seize: false, per: false, hut: false });
+        } else if (currentTitle.startsWith('TITLE 11.')) {
+          const mod = cols[pcIdx + 3] || '';
+          const pctMatch = mod.match(/(\d+)%/);
+          const moMatch = mod.match(/(\d+)\s*additional\s*months/i);
+          if (moMatch) {
+            ENHANCEMENTS.push({ pc, name, type: 'add_months', months: parseInt(moMatch[1]), shortLabel: `${name} +${moMatch[1]} mo` });
+          } else if (pctMatch) {
+            const pct = parseInt(pctMatch[1]);
+            const isAdditional = /additional/i.test(mod);
+            const factor = isAdditional ? (1 + pct / 100) : (pct / 100);
+            ENHANCEMENTS.push({ pc, name, type: 'mult', factor, shortLabel: `${name} ${isAdditional ? '+' : ''}${pct}%` });
+          }
+        } else {
+          const level = cols[pcIdx + 2] || 'Misdemeanor';
+          const desc = cols[pcIdx + 3] || '';
+          const timeCol = cols[pcIdx + 4] || '';
+          const fineCol = cols[pcIdx + 5] || '';
+          const flagsCol = cols[pcIdx + 6] || '';
+
+          const hut = /HUT/i.test(timeCol);
+          const jailMatch = timeCol.match(/(\d+)/);
+          const jail = hut ? 0 : (jailMatch ? parseInt(jailMatch[1]) : 0);
+          const fine = parseInt(fineCol.replace(/[^0-9]/g, '')) || 0;
+          const seize = /seize/i.test(flagsCol);
+          const per = /\bper\b/i.test(flagsCol);
+          const ptsMatch = flagsCol.match(/(\d+)\s*points?/i);
+          const points = ptsMatch ? parseInt(ptsMatch[1]) : 0;
+
+          PENAL_CODES.push({ title: currentTitle, pc, name, desc, level, jail, fine, points, seize, per, hut });
+        }
       }
+    } catch (err) {
+      console.error('CSV Load Error:', err);
     }
-  } catch (err) {
-    console.error('CSV Load Error:', err);
-  }
+  })();
+  return csvLoadedPromise;
 }
 loadVerbatimCSV();
-function startPhase2() {
+let activeTitle = 'ALL';
+let selectedCharges = {};
+let confiscatedItems = [];
+let returnableItems = [];
+let otherEvidence = [];
+
+function getSavedSuspects() {
+  try { return JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]'); }
+  catch { return []; }
+}
+
+function renderSavedSuspects() {
+  const list = getSavedSuspects();
+  const html = list.length === 0
+    ? `<div style="font-size:0.8rem;color:var(--text-muted);">No saved suspects yet. Generate a report to save automatically.</div>`
+    : list.map((s, idx) => `
+        <div class="saved-card">
+          <div class="saved-info">
+            <strong>${s.name} (CID: ${s.cid})</strong>
+            <div class="saved-meta">${s.dateTime} • Plee: ${s.plea || 'Guilty'} • ${s.chargeCount} charge(s) • $${s.totalFine.toLocaleString()}</div>
+          </div>
+          <div class="saved-actions">
+            <button type="button" class="btn btn-secondary btn-sm" onclick="loadSavedSuspect(${idx})">Load</button>
+            <button type="button" class="btn btn-sm" onclick="copySavedReport(${idx})">Copy</button>
+            <button type="button" class="btn btn-secondary btn-sm" style="color:#f87171;" onclick="deleteSavedSuspect(${idx})">✕</button>
+          </div>
+        </div>
+      `).join('');
+  document.getElementById('savedSuspectsPhase1').innerHTML = html;
+  document.getElementById('savedSuspectsPhase2').innerHTML = html;
+}
+
+function saveCurrentSuspect(reportText, totalFine) {
+  const list = getSavedSuspects();
+  const record = {
+    name: document.getElementById('inSuspectName').value.trim(),
+    cid: document.getElementById('inSuspectCid').value.trim(),
+    offName: document.getElementById('inOfficerName').value.trim(),
+    offCall: document.getElementById('inOfficerCallsign').value.trim(),
+    dateTime: document.getElementById('inDateTimeIST').value.trim(),
+    plea: document.getElementById('pleaSelect').value,
+    reducedJail: document.getElementById('reducedJailInput').value.trim(),
+    selectedCharges: JSON.parse(JSON.stringify(selectedCharges)),
+    confiscatedItems: [...confiscatedItems],
+    returnableItems: [...returnableItems],
+    mugshot: document.getElementById('evMugshot').value.trim(),
+    fingerprint: document.getElementById('evFingerprint').value.trim(),
+    otherEvidence: JSON.parse(JSON.stringify(otherEvidence)),
+    customNotes: document.getElementById('customNotes').value.trim(),
+    chargeCount: Object.keys(selectedCharges).length,
+    totalFine,
+    reportText
+  };
+  const existingIdx = list.findIndex(x => x.cid === record.cid && x.name.toLowerCase() === record.name.toLowerCase());
+  if (existingIdx >= 0) list[existingIdx] = record;
+  else list.unshift(record);
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(list.slice(0, 30)));
+  renderSavedSuspects();
+}
+
+function loadSavedSuspect(idx) {
+  const s = getSavedSuspects()[idx];
+  if (!s) return;
+  document.getElementById('inSuspectName').value = s.name;
+  document.getElementById('inSuspectCid').value = s.cid;
+  document.getElementById('inOfficerName').value = s.offName;
+  document.getElementById('inOfficerCallsign').value = s.offCall;
+  document.getElementById('inDateTimeIST').value = s.dateTime;
+  document.getElementById('pleaSelect').value = s.plea || 'Guilty';
+  document.getElementById('reducedJailInput').value = s.reducedJail || '';
+  selectedCharges = JSON.parse(JSON.stringify(s.selectedCharges || {}));
+  confiscatedItems = [...(s.confiscatedItems || [])];
+  returnableItems = [...(s.returnableItems || [])];
+  otherEvidence = JSON.parse(JSON.stringify(s.otherEvidence || []));
+  document.getElementById('evMugshot').value = s.mugshot || '';
+  document.getElementById('evFingerprint').value = s.fingerprint || '';
+  document.getElementById('customNotes').value = s.customNotes || '';
+  startPhase2();
+  renderSelectedCharges();
+  renderChips();
+  document.getElementById('reportTextarea').value = s.reportText || '';
+  document.getElementById('reportSection').style.display = 'block';
+}
+
+function copySavedReport(idx) {
+  const s = getSavedSuspects()[idx];
+  if (s && s.reportText) navigator.clipboard.writeText(s.reportText);
+}
+
+function deleteSavedSuspect(idx) {
+  const list = getSavedSuspects();
+  list.splice(idx, 1);
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(list));
+  renderSavedSuspects();
+}
+
+function clearSavedSuspects() {
+  localStorage.removeItem(STORAGE_KEY);
+  renderSavedSuspects();
+}
+
+function newArrestReset() {
+  document.getElementById('inSuspectName').value = '';
+  document.getElementById('inSuspectCid').value = '';
+  selectedCharges = {};
+  confiscatedItems = [];
+  returnableItems = [];
+  otherEvidence = [];
+  document.getElementById('reducedJailInput').value = '';
+  document.getElementById('pleaSelect').value = 'Guilty';
+  document.getElementById('evMugshot').value = '';
+  document.getElementById('evFingerprint').value = '';
+  document.getElementById('customNotes').value = '';
+  document.getElementById('reportSection').style.display = 'none';
+  document.getElementById('editDetailsBox').style.display = 'none';
+  renderChips();
+  setISTTime();
+  loadOfficerProfile();
+  document.getElementById('phase2').style.display = 'none';
+  document.getElementById('cloneSuspectBtn').style.display = 'none';
+  document.getElementById('phase1-wrap').style.display = 'block';
+}
+
+function cloneCaseForNextSuspect() {
+  document.getElementById('inSuspectName').value = '';
+  document.getElementById('inSuspectCid').value = '';
+  confiscatedItems = [];
+  returnableItems = [];
+  otherEvidence = [];
+  document.getElementById('evMugshot').value = '';
+  document.getElementById('evFingerprint').value = '';
+  document.getElementById('reportSection').style.display = 'none';
+  document.getElementById('editDetailsBox').style.display = 'none';
+  renderChips();
+  setISTTime();
+  loadOfficerProfile();
+  document.getElementById('phase2').style.display = 'none';
+  document.getElementById('cloneSuspectBtn').style.display = 'none';
+  document.getElementById('phase1-wrap').style.display = 'block';
+}
+
+function toggleEditDetails() {
+  const box = document.getElementById('editDetailsBox');
+  if (box.style.display === 'block') {
+    box.style.display = 'none';
+  } else {
+    document.getElementById('editSuspectName').value = document.getElementById('inSuspectName').value;
+    document.getElementById('editSuspectCid').value = document.getElementById('inSuspectCid').value;
+    document.getElementById('editOfficerName').value = document.getElementById('inOfficerName').value;
+    document.getElementById('editOfficerCallsign').value = document.getElementById('inOfficerCallsign').value;
+    document.getElementById('editDateTimeIST').value = document.getElementById('inDateTimeIST').value;
+    box.style.display = 'block';
+  }
+}
+
+function saveEditedDetails() {
+  const name = document.getElementById('editSuspectName').value.trim();
+  const cid = document.getElementById('editSuspectCid').value.trim();
+  const offName = document.getElementById('editOfficerName').value.trim();
+  const offCall = document.getElementById('editOfficerCallsign').value.trim();
+  const dt = document.getElementById('editDateTimeIST').value.trim();
+
+  if (!name || !cid || !offName || !offCall) {
+    alert('Suspect Name, CID, Officer Name, and Callsign cannot be empty.');
+    return;
+  }
+
+  document.getElementById('inSuspectName').value = name;
+  document.getElementById('inSuspectCid').value = cid;
+  document.getElementById('inOfficerName').value = offName;
+  document.getElementById('inOfficerCallsign').value = offCall;
+  document.getElementById('inDateTimeIST').value = dt;
+
+  localStorage.setItem(OFFICER_KEY, JSON.stringify({ offName, offCall }));
+
+  document.getElementById('dispSuspect').textContent = name;
+  document.getElementById('dispCid').textContent = cid;
+  document.getElementById('dispOfficer').textContent = `${offName} (${offCall})`;
+  document.getElementById('dispDateTime').textContent = dt;
+
+  document.getElementById('editDetailsBox').style.display = 'none';
+}
+
+async function startPhase2() {
   const name = document.getElementById('inSuspectName').value.trim();
   const cid = document.getElementById('inSuspectCid').value.trim();
   const offName = document.getElementById('inOfficerName').value.trim();
@@ -647,6 +894,8 @@ function startPhase2() {
     alert('Please fill in Suspect Name, CID, Officer Name, and Callsign.');
     return;
   }
+
+  await loadVerbatimCSV();
 
   localStorage.setItem(OFFICER_KEY, JSON.stringify({ offName, offCall }));
 
@@ -730,6 +979,7 @@ function renderPenalCodes() {
     </div>
   `).join('');
 }
+
 function toggleCharge(pc) {
   if (selectedCharges[pc]) delete selectedCharges[pc];
   else selectedCharges[pc] = { count: 1, enhancement: '' };
