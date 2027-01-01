@@ -1,5 +1,5 @@
 const ENHANCEMENTS = [
-  { pc: "P.C. 1101", name: "Accessory-Before-the-Fact", type: "mult", factor: 0.25, shortLabel: "Accessory-Before 25%" },
+  { pc: "P.C. 1101", name: "Accessory Before the Fact", type: "mult", factor: 0.25, shortLabel: "Accessory-Before 25%" },
   { pc: "P.C. 1102", name: "Accessory-After-the-Fact", type: "mult", factor: 0.75, shortLabel: "Accessory-After 75%" },
   { pc: "P.C. 1103", name: "Aiding and Abetting", type: "mult", factor: 1.0, shortLabel: "Aiding & Abetting 100%" },
   { pc: "P.C. 1104", name: "Applicability", type: "mult", factor: 1.0, shortLabel: "Applicability (Per)" },
