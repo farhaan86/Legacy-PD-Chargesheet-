@@ -4,29 +4,34 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Legacy Roleplay — PD MDT Chargesheet</title>
+  <link rel="preconnect" href="https://googleapis.com">
+  <link rel="preconnect" href="https://gstatic.com" crossorigin>
+  <link href="https://googleapis.com" rel="stylesheet">
   <style>
     :root {
-      --bg-main: #090d16;
-      --bg-card: #111827;
-      --bg-input: #1a2234;
-      --border: #263248;
+      --bg-main: #070b14;
+      --bg-card: #0f1624;
+      --bg-input: #161f33;
+      --bg-elevated: #1c2740;
+      --border: #25334d;
       --accent: #3b82f6;
       --accent-hover: #2563eb;
       --green: #10b981;
       --red: #ef4444;
       --amber: #f59e0b;
       --purple: #a855f7;
-      --text-main: #f1f5f9;
+      --text-main: #f8fafc;
       --text-muted: #94a3b8;
     }
 
-    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Inter, system-ui, sans-serif; }
-    body { background: var(--bg-main); color: var(--text-main); line-height: 1.45; }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Inter', system-ui, -apple-system, sans-serif; }
+    body { background: var(--bg-main); color: var(--text-main); line-height: 1.5; -webkit-font-smoothing: antialiased; }
 
     header {
-      background: #0d1320;
+      background: rgba(13, 19, 34, 0.92);
+      backdrop-filter: blur(10px);
       border-bottom: 1px solid var(--border);
-      padding: 14px 24px;
+      padding: 14px 28px;
       display: flex;
       justify-content: space-between;
       align-items: center;
@@ -34,71 +39,78 @@
       top: 0;
       z-index: 100;
     }
-    header h1 { font-size: 1.1rem; letter-spacing: 0.6px; display: flex; align-items: center; gap: 10px; }
-    .badge { background: var(--accent); color: #fff; font-size: 0.7rem; padding: 3px 8px; border-radius: 4px; font-weight: 700; }
+    header h1 { font-size: 1.05rem; font-weight: 800; letter-spacing: 0.8px; display: flex; align-items: center; gap: 10px; }
+    .badge { background: linear-gradient(135deg, #3b82f6, #1d4ed8); color: #fff; font-size: 0.68rem; padding: 3px 9px; border-radius: 5px; font-weight: 700; letter-spacing: 0.6px; }
 
-    .wrapper { max-width: 1620px; margin: 22px auto; padding: 0 20px; }
+    .wrapper { max-width: 1640px; margin: 24px auto; padding: 0 24px; }
 
     .panel {
       background: var(--bg-card);
       border: 1px solid var(--border);
-      border-radius: 10px;
+      border-radius: 12px;
       padding: 20px;
       margin-bottom: 18px;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.28);
     }
     .panel-title {
-      font-size: 0.85rem;
+      font-size: 0.8rem;
       text-transform: uppercase;
-      letter-spacing: 0.08em;
-      color: var(--accent);
+      letter-spacing: 0.09em;
+      color: #60a5fa;
       font-weight: 800;
       border-bottom: 1px solid var(--border);
-      padding-bottom: 8px;
-      margin-bottom: 14px;
+      padding-bottom: 10px;
+      margin-bottom: 16px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
     }
 
-    #phase1 { max-width: 680px; margin: 45px auto; }
+    /* PHASE 1 */
+    #phase1-wrap { max-width: 740px; margin: 40px auto; }
     .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
-    .grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 12px; }
 
-    label { display: block; font-size: 0.78rem; color: var(--text-muted); margin-bottom: 5px; font-weight: 600; }
+    label { display: block; font-size: 0.76rem; color: var(--text-muted); margin-bottom: 6px; font-weight: 600; letter-spacing: 0.2px; }
     input[type="text"], input[type="number"], select, textarea {
       width: 100%;
       background: var(--bg-input);
       border: 1px solid var(--border);
       color: var(--text-main);
-      padding: 9px 11px;
-      border-radius: 6px;
-      font-size: 0.88rem;
+      padding: 10px 12px;
+      border-radius: 8px;
+      font-size: 0.86rem;
       outline: none;
+      transition: border-color 0.15s, box-shadow 0.15s;
     }
-    input:focus, select:focus, textarea:focus { border-color: var(--accent); }
+    input:focus, select:focus, textarea:focus { border-color: var(--accent); box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.15); }
 
     .btn {
       background: var(--accent);
       color: #fff;
       border: none;
       padding: 10px 16px;
-      border-radius: 6px;
+      border-radius: 8px;
       font-weight: 700;
-      font-size: 0.86rem;
+      font-size: 0.84rem;
       cursor: pointer;
       transition: 0.15s;
     }
-    .btn:hover { background: var(--accent-hover); }
+    .btn:hover { background: var(--accent-hover); transform: translateY(-1px); }
     .btn-green { background: var(--green); }
     .btn-green:hover { background: #059669; }
-    .btn-secondary { background: #1e293b; border: 1px solid var(--border); }
-    .btn-secondary:hover { background: #334155; }
+    .btn-secondary { background: var(--bg-elevated); border: 1px solid var(--border); color: #e2e8f0; }
+    .btn-secondary:hover { background: #263554; }
+    .btn-sm { padding: 5px 10px; font-size: 0.74rem; border-radius: 6px; }
 
+    /* PHASE 2 */
     #phase2 { display: none; }
     .suspect-banner {
-      background: #131c2e;
+      background: linear-gradient(90deg, #111b30, #16223b);
       border: 1px solid var(--border);
       border-left: 4px solid var(--accent);
-      padding: 12px 18px;
-      border-radius: 8px;
-      margin-bottom: 18px;
+      padding: 14px 20px;
+      border-radius: 10px;
+      margin-bottom: 20px;
       display: flex;
       flex-wrap: wrap;
       justify-content: space-between;
@@ -110,54 +122,61 @@
     .main-grid {
       display: grid;
       grid-template-columns: 1.55fr 1fr;
-      gap: 20px;
+      gap: 22px;
       align-items: start;
     }
     @media (max-width: 1150px) { .main-grid { grid-template-columns: 1fr; } }
 
-    .tabs { display: flex; flex-wrap: wrap; gap: 6px; margin: 12px 0 14px; }
+    .tabs { display: flex; flex-wrap: wrap; gap: 6px; margin: 14px 0 16px; }
     .tab-btn {
       background: var(--bg-input);
       border: 1px solid var(--border);
       color: var(--text-muted);
-      padding: 6px 10px;
-      border-radius: 6px;
-      font-size: 0.76rem;
+      padding: 6px 11px;
+      border-radius: 7px;
+      font-size: 0.75rem;
       cursor: pointer;
       font-weight: 600;
+      transition: 0.15s;
     }
     .tab-btn.active, .tab-btn:hover { background: var(--accent); color: #fff; border-color: var(--accent); }
 
-    .title-group { margin-bottom: 20px; }
+    .title-group { margin-bottom: 22px; }
     .title-group-header {
-      background: #172033;
-      padding: 8px 12px;
-      border-radius: 6px;
+      background: #152036;
+      padding: 9px 14px;
+      border-radius: 8px;
       font-weight: 700;
-      font-size: 0.88rem;
+      font-size: 0.85rem;
+      letter-spacing: 0.4px;
       border-left: 3px solid var(--accent);
-      margin-bottom: 10px;
+      margin-bottom: 12px;
+      color: #e2e8f0;
     }
     .charges-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(270px, 1fr));
-      gap: 10px;
+      grid-template-columns: repeat(auto-fill, minmax(285px, 1fr));
+      gap: 11px;
     }
     .charge-box {
       background: var(--bg-input);
       border: 1px solid var(--border);
-      border-radius: 8px;
-      padding: 11px;
+      border-radius: 9px;
+      padding: 12px;
       transition: 0.15s;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
     }
+    .charge-box:hover { border-color: #3b4f75; }
     .charge-box.checked {
       border-color: var(--accent);
-      background: rgba(59, 130, 246, 0.14);
+      background: rgba(59, 130, 246, 0.13);
     }
     .charge-header-row {
       display: flex;
       align-items: flex-start;
-      gap: 9px;
+      gap: 10px;
       cursor: pointer;
     }
     .charge-header-row input[type="checkbox"] {
@@ -166,25 +185,37 @@
       margin-top: 2px;
       accent-color: var(--accent);
       cursor: pointer;
+      flex-shrink: 0;
     }
-    .pc-tag { font-size: 0.78rem; font-weight: 800; color: #93c5fd; }
-    .lvl-badge { font-size: 0.65rem; padding: 2px 6px; border-radius: 4px; font-weight: 700; text-transform: uppercase; float: right; }
+    .pc-tag { font-family: 'JetBrains Mono', monospace; font-size: 0.78rem; font-weight: 700; color: #93c5fd; }
+    .lvl-badge { font-size: 0.64rem; padding: 2px 6px; border-radius: 4px; font-weight: 700; text-transform: uppercase; float: right; }
     .lvl-Felony { background: rgba(239,68,68,0.2); color: #fca5a5; }
     .lvl-Misdemeanor { background: rgba(245,158,11,0.2); color: #fcd34d; }
     .lvl-Infraction { background: rgba(16,185,129,0.2); color: #6ee7b7; }
+    .lvl-Definition { background: rgba(148,163,184,0.2); color: #cbd5e1; }
 
-    .charge-title { font-size: 0.87rem; font-weight: 700; color: #fff; margin: 3px 0; }
-    .charge-stats { font-size: 0.76rem; color: #cbd5e1; display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
-    .pill { padding: 1px 6px; border-radius: 4px; font-size: 0.68rem; font-weight: 700; }
+    .charge-title { font-size: 0.88rem; font-weight: 700; color: #fff; margin: 4px 0; }
+    .charge-desc { font-size: 0.75rem; color: var(--text-muted); line-height: 1.4; margin-bottom: 8px; }
+    .charge-stats {
+      font-size: 0.75rem;
+      color: #cbd5e1;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      padding-top: 7px;
+      border-top: 1px solid rgba(255,255,255,0.06);
+    }
+    .pill { padding: 1px 6px; border-radius: 4px; font-size: 0.66rem; font-weight: 700; }
     .pill-seize { background: rgba(168,85,247,0.22); color: #d8b4fe; }
     .pill-per { background: rgba(56,189,248,0.22); color: #7dd3fc; }
     .pill-pts { background: rgba(244,63,94,0.22); color: #fda4af; }
 
+    /* SELECTED CHARGES */
     .selected-item-card {
       background: var(--bg-input);
       border: 1px solid var(--border);
-      border-radius: 7px;
-      padding: 10px;
+      border-radius: 8px;
+      padding: 10px 12px;
       margin-bottom: 8px;
     }
     .selected-item-top {
@@ -192,12 +223,12 @@
       justify-content: space-between;
       align-items: center;
       gap: 8px;
-      font-size: 0.84rem;
+      font-size: 0.83rem;
       font-weight: 700;
     }
     .selected-controls {
       display: grid;
-      grid-template-columns: 80px 1fr auto;
+      grid-template-columns: 74px 1fr auto;
       gap: 8px;
       margin-top: 8px;
       align-items: center;
@@ -205,46 +236,64 @@
     .totals-bar {
       display: grid;
       grid-template-columns: repeat(3, 1fr);
-      gap: 8px;
-      margin-top: 12px;
-      padding-top: 12px;
+      gap: 10px;
+      margin-top: 14px;
+      padding-top: 14px;
       border-top: 1px solid var(--border);
     }
     .total-cell {
-      background: #0d1320;
+      background: #0a101d;
       border: 1px solid var(--border);
-      border-radius: 6px;
-      padding: 8px;
+      border-radius: 8px;
+      padding: 10px;
       text-align: center;
     }
-    .total-cell .num { font-size: 0.98rem; font-weight: 800; color: #fff; }
-    .total-cell .lbl { font-size: 0.68rem; color: var(--text-muted); text-transform: uppercase; }
+    .total-cell .num { font-size: 1rem; font-weight: 800; color: #fff; }
+    .total-cell .lbl { font-size: 0.67rem; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.5px; }
 
+    /* CHIPS */
     .chip-list { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
     .chip {
-      background: #1e293b;
+      background: var(--bg-elevated);
       border: 1px solid var(--border);
-      padding: 4px 9px;
-      border-radius: 5px;
-      font-size: 0.78rem;
+      padding: 4px 10px;
+      border-radius: 6px;
+      font-size: 0.77rem;
       display: inline-flex;
       align-items: center;
       gap: 7px;
     }
     .chip button { background: none; border: none; color: #f87171; font-weight: 800; cursor: pointer; }
 
-    #reportSection { display: none; margin-top: 16px; }
+    /* SAVED SUSPECTS */
+    .saved-card {
+      background: var(--bg-input);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 11px 14px;
+      margin-bottom: 8px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
+    .saved-info strong { font-size: 0.86rem; color: #fff; }
+    .saved-meta { font-size: 0.74rem; color: var(--text-muted); margin-top: 2px; }
+    .saved-actions { display: flex; gap: 6px; flex-shrink: 0; }
+
+    #reportSection { display: none; margin-top: 14px; }
     #reportTextarea {
       width: 100%;
       height: 360px;
-      background: #070a11;
+      background: #060911;
       border: 1px solid var(--accent);
       color: #e2e8f0;
-      font-family: 'Consolas', 'Courier New', monospace;
-      font-size: 0.84rem;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.8rem;
       padding: 14px;
       border-radius: 8px;
       margin-bottom: 10px;
+      line-height: 1.5;
     }
   </style>
 </head>
@@ -256,35 +305,48 @@
 </header>
 
 <div class="wrapper">
-  <div id="phase1" class="panel">
-    <div class="panel-title">Initiate Arrest Report — Suspect & Officer Details</div>
-    <div class="grid-2" style="margin-bottom: 14px;">
-      <div>
-        <label>Suspect Name *</label>
-        <input type="text" id="inSuspectName" placeholder="Enter suspect full name" />
+  <!-- PHASE 1 -->
+  <div id="phase1-wrap">
+    <div class="panel">
+      <div class="panel-title">Initiate Arrest Report — Suspect & Officer Details</div>
+      <div class="grid-2" style="margin-bottom: 14px;">
+        <div>
+          <label>Suspect Name *</label>
+          <input type="text" id="inSuspectName" placeholder="Enter suspect full name" />
+        </div>
+        <div>
+          <label>Suspect CID *</label>
+          <input type="text" id="inSuspectCid" placeholder="e.g. 1394" />
+        </div>
       </div>
-      <div>
-        <label>Suspect CID *</label>
-        <input type="text" id="inSuspectCid" placeholder="e.g. 1394" />
+      <div class="grid-2" style="margin-bottom: 14px;">
+        <div>
+          <label>Officer Name *</label>
+          <input type="text" id="inOfficerName" placeholder="Enter processing officer name" />
+        </div>
+        <div>
+          <label>Officer Callsign *</label>
+          <input type="text" id="inOfficerCallsign" placeholder="e.g. 402 / L-12" />
+        </div>
       </div>
+      <div style="margin-bottom: 18px;">
+        <label>Date & Time (Indian Standard Time)</label>
+        <input type="text" id="inDateTimeIST" />
+      </div>
+      <button class="btn" style="width: 100%; padding: 12px; font-size: 0.94rem;" onclick="startPhase2()">Add Suspect</button>
     </div>
-    <div class="grid-2" style="margin-bottom: 14px;">
-      <div>
-        <label>Officer Name *</label>
-        <input type="text" id="inOfficerName" placeholder="Enter processing officer name" />
+
+    <!-- SAVED SUSPECTS (PHASE 1) -->
+    <div class="panel">
+      <div class="panel-title">
+        <span>Saved Suspects</span>
+        <button type="button" class="btn btn-secondary btn-sm" onclick="clearSavedSuspects()">Clear History</button>
       </div>
-      <div>
-        <label>Officer Callsign *</label>
-        <input type="text" id="inOfficerCallsign" placeholder="e.g. 402 / L-12" />
-      </div>
+      <div id="savedSuspectsPhase1"></div>
     </div>
-    <div style="margin-bottom: 18px;">
-      <label>Date & Time (Indian Standard Time — IST)</label>
-      <input type="text" id="inDateTimeIST" />
-    </div>
-    <button class="btn" style="width: 100%; padding: 12px; font-size: 0.95rem;" onclick="startPhase2()">Add Suspect</button>
   </div>
 
+  <!-- PHASE 2 -->
   <div id="phase2">
     <div class="suspect-banner">
       <div><strong>Suspect:</strong> <span id="dispSuspect"></span> &nbsp;|&nbsp; <strong>CID:</strong> <span id="dispCid"></span></div>
@@ -292,13 +354,15 @@
     </div>
 
     <div class="main-grid">
+      <!-- LEFT: PENAL CODES -->
       <div class="panel">
-        <div class="panel-title">1. Penal Code Charges (Titles 2 – 10)</div>
-        <input type="text" id="chargeSearch" placeholder="Search by P.C. number, charge name, or crime level..." oninput="renderPenalCodes()" />
+        <div class="panel-title">1. Penal Code Charges & Definitions</div>
+        <input type="text" id="chargeSearch" placeholder="Search P.C. number, charge name, definition, or level..." oninput="renderPenalCodes()" />
         <div class="tabs" id="titleTabs"></div>
         <div id="penalCodesList"></div>
       </div>
 
+      <!-- RIGHT: SELECTED, ITEMS, EVIDENCE, REPORT, SAVED SUSPECTS -->
       <div>
         <div class="panel">
           <div class="panel-title">Selected Charges & Title 11 Enhancements</div>
@@ -357,25 +421,25 @@
           </div>
 
           <div>
-            <label>Notes (Auto-adds "Seize applies" if any charge requires Seize)</label>
-            <input type="text" id="customNotes" placeholder="Optional additional notes..." />
+            <label>Notes</label>
+            <input type="text" id="customNotes" placeholder="Optional notes..." />
           </div>
         </div>
 
         <div class="panel">
-          <div class="panel-title">3. Evidence Links (.png / Direct Image Links)</div>
+          <div class="panel-title">3. Evidence</div>
           <div class="grid-2" style="margin-bottom: 10px;">
             <div>
-              <label>Mugshot Link (Mandatory) *</label>
+              <label>Mugshot</label>
               <input type="text" id="evMugshot" placeholder="https://vgy.me..." />
             </div>
             <div>
-              <label>Fingerprint Link (Mandatory) *</label>
+              <label>Fingerprint</label>
               <input type="text" id="evFingerprint" placeholder="https://vgy.me..." />
             </div>
           </div>
 
-          <label>Add Other Evidence (e.g. Pocket Evidence, GSR, Weapon)</label>
+          <label>Add Other Evidence</label>
           <div style="display: flex; gap: 8px; margin-bottom: 6px;">
             <input type="text" id="otherEvType" placeholder="Evidence Type (e.g. GSR)" style="max-width: 180px;" />
             <input type="text" id="otherEvLink" placeholder="https://vgy.me..." onkeydown="if(event.key==='Enter') addOtherEvidence()" />
@@ -384,25 +448,38 @@
           <div id="otherEvChips" class="chip-list"></div>
         </div>
 
-        <button type="button" class="btn btn-green" style="width: 100%; padding: 13px; font-size: 0.98rem;" onclick="generateReport()">Generate Report</button>
+        <button type="button" class="btn btn-green" style="width: 100%; padding: 13px; font-size: 0.96rem;" onclick="generateReport()">Generate Report</button>
 
         <div id="reportSection" class="panel">
           <label>Generated Discord Report (Editable before copying):</label>
           <textarea id="reportTextarea"></textarea>
           <button type="button" class="btn" id="copyReportBtn" style="width: 100%;" onclick="copyFinalReport()">Copy Report to Clipboard</button>
         </div>
+
+        <!-- SAVED SUSPECTS (PHASE 2) -->
+        <div class="panel" style="margin-top: 18px;">
+          <div class="panel-title">
+            <span>Saved Suspects</span>
+            <button type="button" class="btn btn-secondary btn-sm" onclick="clearSavedSuspects()">Clear History</button>
+          </div>
+          <div id="savedSuspectsPhase2"></div>
+        </div>
       </div>
     </div>
   </div>
 </div>
+
 <script src="penal-codes.js"></script>
 <script>
+  const STORAGE_KEY = 'legacy_pd_saved_suspects_v1';
+
   function setISTTime() {
     const now = new Date();
     const istDate = now.toLocaleDateString('en-GB', { timeZone: 'Asia/Kolkata' });
-    const istTime = now.toLocaleTimeString('en-IN', { timeZone: 'Asia/Kolkata', hour: '2-digit', minute: '2-digit', hour12: true });
-    document.getElementById('inDateTimeIST').value = `${istDate} ${istTime} IST`;
+    const istTime = now.toLocaleTimeString('en-IN', { timeZone: 'Asia/Kolkata', hour: '2-digit', minute: '2-digit', hour12: true }).toUpperCase();
+    document.getElementById('inDateTimeIST').value = `${istDate} | ${istTime} IST`;
     window._istDateOnly = istDate;
+    window._istTimeOnly = `${istTime} IST`;
   }
   setISTTime();
 
@@ -411,6 +488,96 @@
   let confiscatedItems = [];
   let returnableItems = [];
   let otherEvidence = [];
+
+  function getSavedSuspects() {
+    try { return JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]'); }
+    catch { return []; }
+  }
+
+  function renderSavedSuspects() {
+    const list = getSavedSuspects();
+    const html = list.length === 0
+      ? `<div style="font-size:0.8rem;color:var(--text-muted);">No saved suspects yet. Generate a report to save automatically.</div>`
+      : list.map((s, idx) => `
+          <div class="saved-card">
+            <div class="saved-info">
+              <strong>${s.name} (CID: ${s.cid})</strong>
+              <div class="saved-meta">${s.dateTime} • ${s.chargeCount} charge(s) • $${s.totalFine.toLocaleString()}</div>
+            </div>
+            <div class="saved-actions">
+              <button type="button" class="btn btn-secondary btn-sm" onclick="loadSavedSuspect(${idx})">Load</button>
+              <button type="button" class="btn btn-sm" onclick="copySavedReport(${idx})">Copy</button>
+              <button type="button" class="btn btn-secondary btn-sm" style="color:#f87171;" onclick="deleteSavedSuspect(${idx})">✕</button>
+            </div>
+          </div>
+        `).join('');
+    document.getElementById('savedSuspectsPhase1').innerHTML = html;
+    document.getElementById('savedSuspectsPhase2').innerHTML = html;
+  }
+
+  function saveCurrentSuspect(reportText, totalFine) {
+    const list = getSavedSuspects();
+    const record = {
+      name: document.getElementById('inSuspectName').value.trim(),
+      cid: document.getElementById('inSuspectCid').value.trim(),
+      offName: document.getElementById('inOfficerName').value.trim(),
+      offCall: document.getElementById('inOfficerCallsign').value.trim(),
+      dateTime: document.getElementById('inDateTimeIST').value.trim(),
+      selectedCharges: JSON.parse(JSON.stringify(selectedCharges)),
+      confiscatedItems: [...confiscatedItems],
+      returnableItems: [...returnableItems],
+      mugshot: document.getElementById('evMugshot').value.trim(),
+      fingerprint: document.getElementById('evFingerprint').value.trim(),
+      otherEvidence: JSON.parse(JSON.stringify(otherEvidence)),
+      customNotes: document.getElementById('customNotes').value.trim(),
+      chargeCount: Object.keys(selectedCharges).length,
+      totalFine,
+      reportText
+    };
+    const existingIdx = list.findIndex(x => x.cid === record.cid && x.name.toLowerCase() === record.name.toLowerCase());
+    if (existingIdx >= 0) list[existingIdx] = record;
+    else list.unshift(record);
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(list.slice(0, 30)));
+    renderSavedSuspects();
+  }
+
+  function loadSavedSuspect(idx) {
+    const s = getSavedSuspects()[idx];
+    if (!s) return;
+    document.getElementById('inSuspectName').value = s.name;
+    document.getElementById('inSuspectCid').value = s.cid;
+    document.getElementById('inOfficerName').value = s.offName;
+    document.getElementById('inOfficerCallsign').value = s.offCall;
+    document.getElementById('inDateTimeIST').value = s.dateTime;
+    selectedCharges = JSON.parse(JSON.stringify(s.selectedCharges || {}));
+    confiscatedItems = [...(s.confiscatedItems || [])];
+    returnableItems = [...(s.returnableItems || [])];
+    otherEvidence = JSON.parse(JSON.stringify(s.otherEvidence || []));
+    document.getElementById('evMugshot').value = s.mugshot || '';
+    document.getElementById('evFingerprint').value = s.fingerprint || '';
+    document.getElementById('customNotes').value = s.customNotes || '';
+    startPhase2();
+    renderSelectedCharges();
+    renderChips();
+    document.getElementById('reportTextarea').value = s.reportText || '';
+    document.getElementById('reportSection').style.display = 'block';
+  }
+  function copySavedReport(idx) {
+    const s = getSavedSuspects()[idx];
+    if (s && s.reportText) navigator.clipboard.writeText(s.reportText);
+  }
+
+  function deleteSavedSuspect(idx) {
+    const list = getSavedSuspects();
+    list.splice(idx, 1);
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(list));
+    renderSavedSuspects();
+  }
+
+  function clearSavedSuspects() {
+    localStorage.removeItem(STORAGE_KEY);
+    renderSavedSuspects();
+  }
 
   function startPhase2() {
     const name = document.getElementById('inSuspectName').value.trim();
@@ -429,7 +596,7 @@
     document.getElementById('dispOfficer').textContent = `${offName} (${offCall})`;
     document.getElementById('dispDateTime').textContent = dt;
 
-    document.getElementById('phase1').style.display = 'none';
+    document.getElementById('phase1-wrap').style.display = 'none';
     document.getElementById('phase2').style.display = 'block';
 
     buildTabs();
@@ -452,8 +619,9 @@
     const q = document.getElementById('chargeSearch').value.toLowerCase();
     const container = document.getElementById('penalCodesList');
     const filtered = PENAL_CODES.filter(c => {
-      const matchTab = activeTitle === 'ALL' || c.title === activeTitle;
-      const matchSearch = !q || c.pc.toLowerCase().includes(q) || c.name.toLowerCase().includes(q) || c.level.toLowerCase().includes(q);
+      const isTitle1 = c.title.startsWith('TITLE 1.');
+      const matchTab = activeTitle === 'ALL' ? !isTitle1 : c.title === activeTitle;
+      const matchSearch = !q || c.pc.toLowerCase().includes(q) || c.name.toLowerCase().includes(q) || (c.desc && c.desc.toLowerCase().includes(q)) || c.level.toLowerCase().includes(q);
       return matchTab && matchSearch;
     });
 
@@ -468,25 +636,29 @@
         <div class="title-group-header">${title}</div>
         <div class="charges-grid">
           ${grouped[title].map(c => {
+            const isDef = c.title.startsWith('TITLE 1.');
             const isChecked = !!selectedCharges[c.pc];
             const jailText = c.hut ? 'HUT' : `${c.jail} mo`;
             const fineText = c.hut && c.fine === 0 ? 'Judge' : `$${c.fine.toLocaleString()}`;
             return `
               <div class="charge-box ${isChecked ? 'checked' : ''}">
                 <label class="charge-header-row">
-                  <input type="checkbox" ${isChecked ? 'checked' : ''} onchange="toggleCharge('${c.pc}')" />
+                  ${isDef ? '' : `<input type="checkbox" ${isChecked ? 'checked' : ''} onchange="toggleCharge('${c.pc}')" />`}
                   <div style="flex:1;">
                     <div>
                       <span class="pc-tag">${c.pc}</span>
                       <span class="lvl-badge lvl-${c.level}">${c.level}</span>
                     </div>
                     <div class="charge-title">${c.name}</div>
-                    <div class="charge-stats">
-                      <span><strong>${jailText}</strong> / <strong>${fineText}</strong></span>
-                      ${c.points ? `<span class="pill pill-pts">${c.points} pts</span>` : ''}
-                      ${c.seize ? `<span class="pill pill-seize">Seize</span>` : ''}
-                      ${c.per ? `<span class="pill pill-per">Per</span>` : ''}
-                    </div>
+                    ${c.desc ? `<div class="charge-desc">${c.desc}</div>` : ''}
+                    ${isDef ? '' : `
+                      <div class="charge-stats">
+                        <span><strong>${jailText}</strong> / <strong>${fineText}</strong></span>
+                        ${c.points ? `<span class="pill pill-pts">${c.points} pts</span>` : ''}
+                        ${c.seize ? `<span class="pill pill-seize">Seize</span>` : ''}
+                        ${c.per ? `<span class="pill pill-per">Per</span>` : ''}
+                      </div>
+                    `}
                   </div>
                 </label>
               </div>
@@ -496,13 +668,9 @@
       </div>
     `).join('');
   }
-
   function toggleCharge(pc) {
-    if (selectedCharges[pc]) {
-      delete selectedCharges[pc];
-    } else {
-      selectedCharges[pc] = { count: 1, enhancement: '' };
-    }
+    if (selectedCharges[pc]) delete selectedCharges[pc];
+    else selectedCharges[pc] = { count: 1, enhancement: '' };
     renderPenalCodes();
     renderSelectedCharges();
   }
@@ -555,10 +723,7 @@
       return;
     }
 
-    let totalJail = 0;
-    let totalFine = 0;
-    let totalPoints = 0;
-    let hasHut = false;
+    let totalJail = 0, totalFine = 0, totalPoints = 0, hasHut = false;
 
     container.innerHTML = keys.map(pc => {
       const base = PENAL_CODES.find(c => c.pc === pc);
@@ -576,7 +741,7 @@
             <span style="color:#93c5fd;">${base.hut ? 'HUT' : calc.jail + ' mo'} / $${calc.fine.toLocaleString()}</span>
           </div>
           <div class="selected-controls">
-            <input type="number" min="1" value="${st.count}" title="Count (Per)" onchange="updateChargeCount('${pc}', this.value)" />
+            <input type="number" min="1" value="${st.count}" title="Count" onchange="updateChargeCount('${pc}', this.value)" />
             <select onchange="updateChargeEnhancement('${pc}', this.value)">
               <option value="">No Title 11 Enhancement</option>
               ${ENHANCEMENTS.map(e => `<option value="${e.pc}" ${st.enhancement === e.pc ? 'selected' : ''}>${e.pc} ${e.name} (${e.shortLabel})</option>`).join('')}
@@ -640,6 +805,7 @@
     document.getElementById('confiscatedChips').innerHTML = confiscatedItems.map((it, idx) =>
       `<span class="chip">${it} <button type="button" onclick="confiscatedItems.splice(${idx},1);renderChips()">×</button></span>`
     ).join('');
+
     document.getElementById('returnableChips').innerHTML = returnableItems.map((it, idx) =>
       `<span class="chip">${it} <button type="button" onclick="returnableItems.splice(${idx},1);renderChips()">×</button></span>`
     ).join('');
@@ -662,14 +828,10 @@
     const cid = document.getElementById('inSuspectCid').value.trim();
     const offName = document.getElementById('inOfficerName').value.trim();
     const offCall = document.getElementById('inOfficerCallsign').value.trim();
-    const dateStr = window._istDateOnly || document.getElementById('inDateTimeIST').value.split(' ')[0];
+    const dateTimeStr = document.getElementById('inDateTimeIST').value.trim();
 
     const keys = Object.keys(selectedCharges);
-    let totalJail = 0;
-    let totalFine = 0;
-    let totalPoints = 0;
-    let hasHut = false;
-    let seizeApplies = false;
+    let totalJail = 0, totalFine = 0, totalPoints = 0, hasHut = false, seizeApplies = false;
 
     const chargeLines = keys.map(pc => {
       const base = PENAL_CODES.find(c => c.pc === pc);
@@ -696,9 +858,9 @@
     const fingerprint = document.getElementById('evFingerprint').value.trim();
 
     const evLines = [];
-    if (mugshot) evLines.push(`• Mugshot: ${mugshot}`);
-    if (fingerprint) evLines.push(`• Fingerprint: ${fingerprint}`);
-    otherEvidence.forEach(ev => evLines.push(`• ${ev.type}: ${ev.link}`));
+    if (mugshot) evLines.push(`• [Mugshot](${mugshot})`);
+    if (fingerprint) evLines.push(`• [Fingerprint](${fingerprint})`);
+    otherEvidence.forEach(ev => evLines.push(`• [${ev.type}](${ev.link})`));
 
     const jailSummary = hasHut
       ? (totalJail > 0 ? `HUT + ${totalJail} mo (${formatYearsMonths(totalJail)})` : 'HUT')
@@ -708,7 +870,7 @@
       `**ARREST REPORT**`,
       `• **Name:** ${name}`,
       `• **CID:** ${cid}`,
-      `• **Date:** ${dateStr}`,
+      `• **Date:** ${dateTimeStr}`,
       `• **Processing Officer:** ${offName} (${offCall})`,
       `**Charges**`,
       ...(chargeLines.length ? chargeLines : ['• None']),
@@ -725,6 +887,7 @@
 
     document.getElementById('reportTextarea').value = out;
     document.getElementById('reportSection').style.display = 'block';
+    saveCurrentSuspect(out, totalFine);
   }
 
   function copyFinalReport() {
@@ -735,8 +898,9 @@
     btn.textContent = 'Copied to Clipboard!';
     setTimeout(() => btn.textContent = 'Copy Report to Clipboard', 2000);
   }
+
+  renderSavedSuspects();
 </script>
 </body>
 </html>
-
 
